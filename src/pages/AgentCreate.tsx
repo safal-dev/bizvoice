@@ -5,9 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Badge } from "@/components/ui/badge";
 import {
   ArrowLeft,
   ArrowRight,
@@ -30,28 +29,24 @@ const steps = [
 
 export default function AgentCreate() {
   const navigate = useNavigate();
+
   const [currentStep, setCurrentStep] = useState(1);
   const [isPlaying, setIsPlaying] = useState<string | null>(null);
   const [isTesting, setIsTesting] = useState(false);
 
-  // Agent form state
+  // Agent state
   const [name, setName] = useState("");
   const [purpose, setPurpose] = useState("");
   const [description, setDescription] = useState("");
   const [instructions, setInstructions] = useState("");
   const [selectedVoice, setSelectedVoice] = useState("");
 
-  // Test call state
+  // Test call
   const [testFirstName, setTestFirstName] = useState("");
   const [testPhone, setTestPhone] = useState("");
 
-  const handleNext = () => currentStep < 4 && setCurrentStep(currentStep + 1);
-  const handleBack = () => currentStep > 1 && setCurrentStep(currentStep - 1);
-
-  const handleSaveDraft = () => {
-    toast.success("Agent saved as draft");
-    navigate("/agents");
-  };
+  const handleNext = () => currentStep < 4 && setCurrentStep((s) => s + 1);
+  const handleBack = () => currentStep > 1 && setCurrentStep((s) => s - 1);
 
   const handleActivate = () => {
     toast.success("Agent activated successfully");
@@ -90,7 +85,7 @@ export default function AgentCreate() {
       );
 
       toast.success("📞 Test call started");
-    } catch (err) {
+    } catch {
       toast.error("Failed to start test call");
     } finally {
       setIsTesting(false);
@@ -121,7 +116,7 @@ export default function AgentCreate() {
 
         <Card>
           <CardContent className="p-6">
-            {/* STEP 1 */}
+            {/* STEP 1 — BASICS */}
             {currentStep === 1 && (
               <div className="space-y-6">
                 <div>
@@ -141,9 +136,18 @@ export default function AgentCreate() {
                         <Label
                           key={p.id}
                           htmlFor={p.id}
-                          className="cursor-pointer rounded-lg border p-4"
+                          className={cn(
+                            "cursor-pointer rounded-lg border p-4 transition",
+                            purpose === p.id
+                              ? "border-primary bg-primary/5"
+                              : "hover:border-muted-foreground"
+                          )}
                         >
-                          <RadioGroupItem value={p.id} id={p.id} className="hidden" />
+                          <RadioGroupItem
+                            value={p.id}
+                            id={p.id}
+                            className="sr-only"
+                          />
                           <p className="font-medium">{p.label}</p>
                           <p className="text-sm text-muted-foreground">
                             {p.description}
@@ -165,7 +169,7 @@ export default function AgentCreate() {
               </div>
             )}
 
-            {/* STEP 2 */}
+            {/* STEP 2 — INSTRUCTIONS */}
             {currentStep === 2 && (
               <div>
                 <Label>Agent Instructions</Label>
@@ -179,28 +183,45 @@ export default function AgentCreate() {
               </div>
             )}
 
-            {/* STEP 3 */}
+            {/* STEP 3 — VOICE */}
             {currentStep === 3 && (
-              <RadioGroup value={selectedVoice} onValueChange={setSelectedVoice}>
+              <RadioGroup
+                value={selectedVoice}
+                onValueChange={setSelectedVoice}
+              >
                 <div className="grid gap-3 sm:grid-cols-2">
                   {voiceOptions.map((voice) => (
                     <Label
                       key={voice.id}
                       htmlFor={voice.id}
-                      className="cursor-pointer rounded-lg border p-4"
+                      className={cn(
+                        "cursor-pointer rounded-lg border p-4 transition",
+                        selectedVoice === voice.id
+                          ? "border-primary bg-primary/5"
+                          : "hover:border-muted-foreground"
+                      )}
                     >
-                      <RadioGroupItem value={voice.id} id={voice.id} className="hidden" />
-                      <div className="flex justify-between">
-                        <span>{voice.name}</span>
+                      <RadioGroupItem
+                        value={voice.id}
+                        id={voice.id}
+                        className="sr-only"
+                      />
+
+                      <div className="flex items-center justify-between">
+                        <span className="font-medium">{voice.name}</span>
                         <Button
                           type="button"
                           size="icon"
                           variant="ghost"
-                          onClick={() => handlePlayVoice(voice.id)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handlePlayVoice(voice.id);
+                          }}
                         >
                           {isPlaying === voice.id ? <Pause /> : <Play />}
                         </Button>
                       </div>
+
                       <p className="text-sm text-muted-foreground">
                         {voice.description}
                       </p>
@@ -210,15 +231,15 @@ export default function AgentCreate() {
               </RadioGroup>
             )}
 
-            {/* STEP 4 */}
+            {/* STEP 4 — TEST */}
             {currentStep === 4 && (
               <div className="space-y-6">
                 <div className="text-center">
-                  <Bot className="mx-auto h-12 w-12 text-primary mb-2" />
-                  <h3 className="font-semibold text-lg">Test Your Agent</h3>
+                  <Bot className="mx-auto mb-2 h-12 w-12 text-primary" />
+                  <h3 className="text-lg font-semibold">Test Your Agent</h3>
                 </div>
 
-                <div className="space-y-4 border rounded-lg p-6">
+                <div className="space-y-4 rounded-lg border p-6">
                   <div>
                     <Label>First Name</Label>
                     <Input
@@ -252,19 +273,22 @@ export default function AgentCreate() {
           </CardContent>
         </Card>
 
-        {/* NAV */}
+        {/* NAVIGATION */}
         <div className="mt-6 flex justify-between">
           <Button variant="ghost" onClick={handleBack}>
-            <ArrowLeft className="mr-2 h-4 w-4" /> Back
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Back
           </Button>
 
           {currentStep < 4 ? (
             <Button onClick={handleNext}>
-              Continue <ArrowRight className="ml-2 h-4 w-4" />
+              Continue
+              <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
           ) : (
             <Button onClick={handleActivate}>
-              <Check className="mr-2 h-4 w-4" /> Activate Agent
+              <Check className="mr-2 h-4 w-4" />
+              Activate Agent
             </Button>
           )}
         </div>
