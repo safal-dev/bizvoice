@@ -20,7 +20,8 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
-import logo from "@/assets/logo.png";
+import logoFull from "@/assets/logo-full.png";
+import logoIcon from "@/assets/logo.png";
 
 const navItems = [
   { icon: LayoutDashboard, label: "Dashboard", path: "/" },
@@ -42,11 +43,11 @@ export function AppSidebar() {
       <SidebarHeader className="border-b border-sidebar-border px-3 py-4">
         <Link to="/" className="flex items-center justify-center">
           <img 
-            src={logo} 
+            src={isCollapsed ? logoIcon : logoFull} 
             alt="BizData Voice" 
             className={cn(
               "object-contain transition-all",
-              isCollapsed ? "h-8 w-8" : "h-12 max-w-[140px]"
+              isCollapsed ? "h-8 w-8" : "h-8"
             )}
           />
         </Link>
