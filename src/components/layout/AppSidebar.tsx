@@ -7,7 +7,6 @@ import {
   BarChart3,
   PlayCircle,
   Settings,
-  ChevronLeft,
 } from "lucide-react";
 import {
   Sidebar,
@@ -21,6 +20,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
+import logo from "@/assets/logo.png";
 
 const navItems = [
   { icon: LayoutDashboard, label: "Dashboard", path: "/" },
@@ -39,16 +39,16 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="border-b border-sidebar-border p-4">
-        <Link to="/" className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold text-lg">
-            B
-          </div>
-          {!isCollapsed && (
-            <span className="font-semibold text-lg text-sidebar-foreground">
-              BizDataVoice
-            </span>
-          )}
+      <SidebarHeader className="border-b border-sidebar-border px-3 py-4">
+        <Link to="/" className="flex items-center justify-center">
+          <img 
+            src={logo} 
+            alt="BizData Voice" 
+            className={cn(
+              "object-contain transition-all",
+              isCollapsed ? "h-8 w-8" : "h-12 max-w-[140px]"
+            )}
+          />
         </Link>
       </SidebarHeader>
 
